@@ -4,7 +4,8 @@ const STORAGE_KEY = 'tz_brainstormy_connection_v1';
 
 // 若想讓所有志工點開 GitHub Pages 就免設定直接連上正式 Google Sheet，
 // 部署好 Apps Script 後把網址貼到 DEFAULT_APPS_SCRIPT_URL 並 push 即可。
-export const DEFAULT_APPS_SCRIPT_URL = '';
+export const DEFAULT_APPS_SCRIPT_URL =
+  'https://script.google.com/macros/s/AKfycbzJ3yAblRk9VuXBjqhDXdgaog5j6_gw7tSo5WuRVj_1JxUqiT_1qD2sJOyU49msybEK/exec';
 export const DEFAULT_API_TOKEN = '';
 export const SPREADSHEET_META = sheetConfig;
 
