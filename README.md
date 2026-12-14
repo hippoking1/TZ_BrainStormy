@@ -17,11 +17,12 @@
 Google Apps Script (免費代理，text/plain + LockService)
   │
   ▼
-Google Sheets《鬼點子與他們的產地》(5 張分頁)
+Google Sheets《鬼點子與他們的產地》(6 張分頁)
   ├─ raw_inbox        ← 原始靈感原話（永不覆寫）
   ├─ canonical_ideas  ← 整理去重合併後的正式點子庫
   ├─ plan_requests    ← 團隊提交的活動企劃申請單
   ├─ event_plans      ← 產出的活動企劃書與流程表（Web App 預覽下載 .docx/.csv/.md）
+  ├─ retro_inbox      ← 活動後復盤表單與檢討會議 PDF/Word（待整理回寫點子庫）
   └─ organize_logs    ← 每次排程整理紀錄
   ▲
   │  定時 /automation 排程整理 & 本機呼叫 Skill 產出活動流程
@@ -40,19 +41,20 @@ Google Sheets《鬼點子與他們的產地》(5 張分頁)
   - **檔案上傳**：純前端解析 **PDF**（含掃描圖片型 PDF 的前端 OCR 補救）、**Word (`.docx`)**、`.txt` 與 `.md`，超過單筆字數上限自動依段落切分送出。
 - **點子藏寶庫**：依 `taxonomy.json`（Single Source of Truth）提供場合、對象、場域與關鍵字篩選，點擊卡片檢視做法、原提議人與歷史復盤紀錄。
 - **活動企劃與三格式下載**：線上檢視完整 Run-of-Show 活動流程表（`DOMPurify` 安全渲染），一鍵匯出 **Word (`.docx`)**、**Excel 流程表（UTF-8 BOM `.csv`）** 與 **Markdown (`.md`)**；另可直接提交「活動企劃需求單」進 `plan_requests` 佇列。
+- **活動後復盤與檢討紀錄上傳**：可從已辦企劃一鍵帶入當次採用的 `IDEA-XXXX`，填寫 1–5 分評價、亮點與踩雷避坑提醒，或直接上傳檢討會議 **PDF／Word (`.docx`)** 寫入 `retro_inbox`，由 Skill 定期整理回寫點子庫並自動萃取明年改良變體。
 
 ### 2. Antigravity Skill 套件（`.agents/skills/event-ideation/`）
 - **Capture Mode**：快速拆解對話／會議紀錄入庫 `raw_inbox`。
 - **Organize Mode（排程主軸）**：去重合併、保留所有提議人與來源 ID、標記模糊靈感追問、嚴格通過 `validate.mjs` 檢查後批次寫回 Google Sheet。
 - **Plan Mode（活動發想 ＋ Run-of-Show 流程產出）**：優先消化庫內點子（60% 既有 / 25% 跨場合 Remix / 15% 補白）、自動避開近 12 個月同檔期老梗、產出 Markdown + CSV 回寫 `event_plans`。
-- **Retro Mode**：活動後回寫成效評分與踩雷筆記，將點子升格為 `proven`。
+- **Retro Mode（活動後復盤整理與回寫）**：批次整理 `retro_inbox`（含檢討會議 PDF／Word 全文）或口述回報，將成效評分與踩雷筆記回寫至對應 `IDEA-XXXX` 升格為 `proven`，並自動將檢討會中的「明年改良版做法」拆出成衍生變體點子。
 
 ---
 
 ## 啟用與部署指南（只需 3 步）
 
 ### Step 1：部署免費 Google Apps Script（讓 Web App 連上試算表）
-試算表 [鬼點子與他們的產地](https://docs.google.com/spreadsheets/d/1UveQQanO8izBmVrp3_T_PRaUBAtko1u_c045vHaPbRY/edit) 已初始化好 5 張分頁與表頭。
+試算表 [鬼點子與他們的產地](https://docs.google.com/spreadsheets/d/1UveQQanO8izBmVrp3_T_PRaUBAtko1u_c045vHaPbRY/edit) 已初始化好 6 張分頁與表頭。
 1. 打開試算表 → 上方選單 **擴充功能 → Apps Script**。
 2. 貼上 [.agents/skills/event-ideation/resources/apps-script-api.gs](.agents/skills/event-ideation/resources/apps-script-api.gs) 全部程式碼並儲存。
 3. （建議）到 **專案設定 → 指令碼屬性** 新增 `API_TOKEN`（例如自訂一組團隊共用密碼）。

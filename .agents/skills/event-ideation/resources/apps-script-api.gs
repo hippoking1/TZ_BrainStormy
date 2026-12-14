@@ -87,6 +87,24 @@ const SHEET_SCHEMAS = {
     'needs_info_count',
     'digest_markdown',
   ],
+  retro_inbox: [
+    'retro_id',
+    'event_name',
+    'occasion',
+    'event_date',
+    'plan_id',
+    'related_idea_ids',
+    'rating',
+    'what_worked',
+    'lessons_learned',
+    'actual_volunteers',
+    'raw_retro_text',
+    'reporter',
+    'submitted_at',
+    'status',
+    'applied_idea_ids',
+    'retro_note',
+  ],
 };
 
 /**
@@ -189,6 +207,9 @@ function doGet(e) {
     if (action === 'logs') {
       return jsonResponse_({ ok: true, items: readSheetObjects_('organize_logs') });
     }
+    if (action === 'retros') {
+      return jsonResponse_({ ok: true, items: readSheetObjects_('retro_inbox') });
+    }
     return jsonResponse_({ ok: false, error: 'Unknown action: ' + action });
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err) });
@@ -264,6 +285,51 @@ function doPost(e) {
       ];
       sheet.appendRow(row);
       return jsonResponse_({ ok: true, request_id: requestId, requested_at: iso });
+    }
+
+    if (body.action === 'submit_retro') {
+      const eventName = String(body.event_name || '').trim();
+      if (!eventName) return jsonResponse_({ ok: false, error: 'event_name 不可為空' });
+
+      const whatWorked = String(body.what_worked || '').trim();
+      const lessonsLearned = String(body.lessons_learned || '').trim();
+      const rawRetroText = String(body.raw_retro_text || '').trim();
+      if (!whatWorked && !lessonsLearned && !rawRetroText) {
+        return jsonResponse_({ ok: false, error: '請填寫亮點、踩雷提醒或檢討內容其中至少一項' });
+      }
+
+      let sheet = ss.getSheetByName('retro_inbox');
+      if (!sheet) {
+        initSheets();
+        sheet = ss.getSheetByName('retro_inbox');
+      }
+      const seq = String(sheet.getLastRow()).padStart(3, '0');
+      const retroId = 'RETRO-' + ymd + '-' + seq;
+      const relatedIds = Array.isArray(body.related_idea_ids)
+        ? body.related_idea_ids.join(',')
+        : String(body.related_idea_ids || '');
+      const ratingVal = body.rating ? String(body.rating) : '';
+
+      const row = [
+        retroId,
+        sanitizeCell_(eventName),
+        sanitizeCell_(body.occasion || 'any-occasion'),
+        sanitizeCell_(body.event_date || Utilities.formatDate(now, 'Asia/Taipei', 'yyyy-MM-dd')),
+        sanitizeCell_(body.plan_id || ''),
+        sanitizeCell_(relatedIds),
+        ratingVal,
+        sanitizeCell_(whatWorked),
+        sanitizeCell_(lessonsLearned),
+        sanitizeCell_(body.actual_volunteers || ''),
+        sanitizeCell_(rawRetroText),
+        sanitizeCell_(String(body.reporter || '匿名').trim() || '匿名'),
+        iso,
+        'pending',
+        '',
+        '',
+      ];
+      sheet.appendRow(row);
+      return jsonResponse_({ ok: true, retro_id: retroId, submitted_at: iso });
     }
 
     return jsonResponse_({ ok: false, error: 'Unknown action: ' + body.action });

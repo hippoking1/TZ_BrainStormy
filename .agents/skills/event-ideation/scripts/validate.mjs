@@ -289,6 +289,49 @@ export function validateOrganizeDigest(obj) {
   return { valid: errors.length === 0, errors };
 }
 
+export function validateRetroSubmission(obj) {
+  const errors = [];
+  const sets = getTaxonomySets();
+  if (!obj || typeof obj !== 'object') {
+    return { valid: false, errors: ['資料必須是物件'] };
+  }
+  if (!/^RETRO-\d{8}-\d{3,}$/.test(obj.retro_id ?? '')) {
+    errors.push(`retro_id 格式錯誤（應為 RETRO-YYYYMMDD-NNN）：${obj.retro_id}`);
+  }
+  if (!isNonEmptyString(obj.event_name) || obj.event_name.trim().length < 2) {
+    errors.push('event_name 不可為空且至少 2 字');
+  }
+  if (!sets.occasions.has(obj.occasion)) {
+    errors.push(`occasion 非合法 slug：${obj.occasion}`);
+  }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(obj.event_date ?? '')) {
+    errors.push(`event_date 格式錯誤（須為 YYYY-MM-DD）：${obj.event_date}`);
+  }
+  if (obj.rating !== undefined && obj.rating !== null && obj.rating !== '') {
+    if (!Number.isInteger(obj.rating) || obj.rating < 1 || obj.rating > 5) {
+      errors.push(`rating 須為 1–5 整數：${obj.rating}`);
+    }
+  }
+  const hasContent =
+    isNonEmptyString(obj.what_worked) || isNonEmptyString(obj.lessons_learned) || isNonEmptyString(obj.raw_retro_text);
+  if (!hasContent) {
+    errors.push('what_worked、lessons_learned 與 raw_retro_text 至少需填寫其中一項');
+  }
+  if (obj.raw_retro_text && obj.raw_retro_text.length > 15000) {
+    errors.push('raw_retro_text 超過 15,000 字元上限');
+  }
+  if (!isNonEmptyString(obj.reporter)) {
+    errors.push('reporter 不可為空（無署名請填「匿名」）');
+  }
+  if (!isIsoDateTime(obj.submitted_at)) {
+    errors.push(`submitted_at 非有效 ISO-8601 時間：${obj.submitted_at}`);
+  }
+  if (!sets.raw_status.has(obj.status)) {
+    errors.push(`status 無效：${obj.status}`);
+  }
+  return { valid: errors.length === 0, errors };
+}
+
 export function validateByType(type, payload) {
   const validators = {
     raw: validateRawCapture,
@@ -296,10 +339,11 @@ export function validateByType(type, payload) {
     request: validatePlanRequest,
     plan: validateEventPlan,
     digest: validateOrganizeDigest,
+    retro: validateRetroSubmission,
   };
   const fn = validators[type];
   if (!fn) {
-    return { valid: false, errors: [`未知驗證類型：${type}（支援 raw | idea | request | plan | digest）`] };
+    return { valid: false, errors: [`未知驗證類型：${type}（支援 raw | idea | request | plan | digest | retro）`] };
   }
   if (Array.isArray(payload)) {
     const errors = [];
@@ -323,7 +367,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === __filename) {
   const file = fileIdx >= 0 ? args[fileIdx + 1] : null;
 
   if (!type || !file) {
-    console.error('用法：node validate.mjs --type <raw|idea|request|plan|digest> --file <json路徑>');
+    console.error('用法：node validate.mjs --type <raw|idea|request|plan|digest|retro> --file <json路徑>');
     process.exit(2);
   }
 

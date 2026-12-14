@@ -11,6 +11,7 @@ import {
   validateCanonicalIdea,
   validateEventPlan,
   validateOrganizeDigest,
+  validateRetroSubmission,
 } from '../scripts/validate.mjs';
 import {
   SHEET_HEADERS,
@@ -20,6 +21,7 @@ import {
   decodeRows,
   buildInitHeaderBatch,
   buildOrganizeBatch,
+  buildRetroBatch,
 } from '../scripts/sheets-codec.mjs';
 import { buildEventPlanRecord } from '../scripts/export-plan.mjs';
 import { LocalSheetStore } from '../scripts/local-store.mjs';
@@ -187,7 +189,7 @@ describe('3. sheets-codec.mjs 雙向編解碼與安全性', () => {
 
   it('buildOrganizeBatch 嚴格產出 gsheets batch 格式（使用 data 欄位、只改 raw_inbox G:I）', () => {
     const initOps = buildInitHeaderBatch();
-    assert.equal(initOps.length, 5);
+    assert.equal(initOps.length, 6);
     initOps.forEach((op) => {
       assert.ok('data' in op && !('values' in op));
     });
@@ -430,18 +432,104 @@ describe('4. 端對端閉環測試（LocalSheetStore + export-plan）', () => {
       assert.equal(store.listRequests('requested').length, 0);
       assert.equal(store.listRequests('completed')[0].data.output_plan_id, 'PLAN-20261214-001');
 
-      // 驗證 Retro 復盤升格為 proven
-      const provenIdea = store.appendRetro('IDEA-0002', {
+      // 驗證 Retro 批次整理閉環（retro_inbox → 更新既有 IDEA 升格 proven ＋ 拆出明年改良變體點子）
+      const retroRecord = {
+        retro_id: 'RETRO-20270816-001',
         event_name: '116年社區七月吉祥月親子推素祈福嘉年華',
         occasion: 'auspicious-month',
-        date: '2027-08-15',
+        event_date: '2027-08-15',
+        plan_id: 'PLAN-20261214-001',
+        related_idea_ids: ['IDEA-0002', 'IDEA-0003'],
         rating: 5,
-        what_worked: '蔬食盲測超受親子歡迎',
-        lessons_learned: '舊布袋拓印排隊較久，建議增開第二組動線',
-        actual_volunteers: '12人',
+        what_worked: '蔬食盲測與 30 秒大轉盤超受親子歡迎',
+        lessons_learned: '舊布袋拓印排隊較久，建議明年改用快乾環保印章',
+        actual_volunteers: '28人',
+        raw_retro_text: '檢討會共識：明年可以把大轉盤改良成「銀髮護腦大字版」，專供長照據點與吉祥月長輩組使用。',
+        reporter: '怡君',
+        submitted_at: '2027-08-16T20:00:00+08:00',
+        status: 'pending',
+        applied_idea_ids: [],
+        retro_note: '',
+      };
+      assert.equal(validateRetroSubmission(retroRecord).valid, true);
+      store.submitRetro(retroRecord);
+      const pendingRetros = store.listPendingRetros();
+      assert.equal(pendingRetros.length, 1);
+
+      const idea2Row = store.listIdeas().find((r) => r.data.idea_id === 'IDEA-0002');
+      const updatedIdea2 = {
+        ...idea2Row.data,
+        maturity: 'proven',
+        execution_history: [
+          ...idea2Row.data.execution_history,
+          {
+            event_name: retroRecord.event_name,
+            occasion: retroRecord.occasion,
+            date: retroRecord.event_date,
+            rating: 5,
+            what_worked: retroRecord.what_worked,
+            lessons_learned: retroRecord.lessons_learned,
+            actual_volunteers: retroRecord.actual_volunteers,
+          },
+        ],
+        updated_at: '2027-08-17T09:00:00+08:00',
+      };
+      const variantIdea = {
+        idea_id: 'IDEA-0004',
+        title: '銀髮護腦大字版 30 秒互動轉盤（源自吉祥月復盤改良）',
+        one_liner: '將快問快答轉盤改為高對比大字體與放慢節奏版，專供長輩與長照據點互動',
+        details: '源自 116 年吉祥月檢討會改良建議，衍生自 IDEA-0003。',
+        occasions: ['auspicious-month', 'community-outreach'],
+        themes: ['elder-care', 'community-bonding'],
+        formats: ['booth-game', 'icebreaker'],
+        audiences: ['seniors', 'cross-gen'],
+        venues: ['indoor-community', 'jingsi-hall'],
+        budget_tier: 'low',
+        prep_lead_time: 'short',
+        volunteer_scale: 'small',
+        maturity: 'draft',
+        mention_count: 1,
+        contributors: ['怡君'],
+        source_raw_ids: ['RETRO-20270816-001'],
+        related_idea_ids: ['IDEA-0003'],
+        open_questions: ['字體大小是否統一印製 A4 護貝題卡？'],
+        execution_history: [],
+        created_at: '2027-08-17T09:00:00+08:00',
+        updated_at: '2027-08-17T09:00:00+08:00',
+      };
+
+      const retroBatchOps = buildRetroBatch({
+        updatedIdeas: [{ rowNumber: idea2Row.rowNumber, idea: updatedIdea2 }],
+        newVariantIdeas: [variantIdea],
+        retroUpdates: [
+          {
+            rowNumber: pendingRetros[0].rowNumber,
+            status: 'processed',
+            applied_idea_ids: ['IDEA-0002', 'IDEA-0004'],
+            retro_note: '已回寫 IDEA-0002 並拆出改良變體 IDEA-0004',
+          },
+        ],
       });
-      assert.equal(provenIdea.maturity, 'proven');
-      assert.equal(provenIdea.execution_history.length, 1);
+      assert.equal(retroBatchOps[2].range, 'retro_inbox!N2:P2');
+
+      store.applyRetroBatch({
+        updatedIdeas: [{ rowNumber: idea2Row.rowNumber, idea: updatedIdea2 }],
+        newVariantIdeas: [variantIdea],
+        retroUpdates: [
+          {
+            rowNumber: pendingRetros[0].rowNumber,
+            status: 'processed',
+            applied_idea_ids: ['IDEA-0002', 'IDEA-0004'],
+            retro_note: '已回寫 IDEA-0002 並拆出改良變體 IDEA-0004',
+          },
+        ],
+      });
+
+      assert.equal(store.listPendingRetros().length, 0);
+      const afterIdeas = store.listIdeas();
+      assert.equal(afterIdeas.find((r) => r.data.idea_id === 'IDEA-0002').data.maturity, 'proven');
+      assert.ok(afterIdeas.some((r) => r.data.idea_id === 'IDEA-0004'));
+      assert.ok(store.readSheet('retro_inbox')[0].data.raw_retro_text.includes('銀髮護腦大字版'));
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

@@ -1,4 +1,4 @@
-# Google Sheets 5 分頁欄位契約（Sheet Schema）
+# Google Sheets 6 分頁欄位契約（Sheet Schema）
 
 所有 Google Sheets 操作都透過 `gsheets` CLI 執行（讀取用 `--json`，寫入優先用 `gsheets mutate batch <SPREADSHEET_ID> -f batch.json` 避免跳脫字元問題）。
 所有欄位順序必須與 `scripts/sheets-codec.mjs` 完全一致。
@@ -95,9 +95,32 @@
 | F | `needs_info_count` | integer | 本次標記待補筆數 |
 | G | `digest_markdown` | string | 本次整理摘要與待追問清單 |
 
+## 分頁六：`retro_inbox`（活動後復盤收件箱）
+
+接收團隊在 Web App 提交的活動後成效回報或上傳的檢討會議紀錄（PDF／Word），等待 Skill 整理後回寫至 `canonical_ideas`。
+
+| 欄 | 欄位名稱 | 型別／格式 | 說明 |
+|---|---|---|---|
+| A | `retro_id` | `RETRO-YYYYMMDD-NNN` | 唯一復盤編號 |
+| B | `event_name` | string | 活動名稱 |
+| C | `occasion` | slug | 對應 `taxonomy.json` occasions slug |
+| D | `event_date` | `YYYY-MM-DD` | 活動舉辦日期 |
+| E | `plan_id` | string | 對應 `event_plans` 的 `PLAN-...`（選填） |
+| F | `related_idea_ids` | CSV IDs | 實際採用的 `IDEA-XXXX`（選填，由企劃帶入或手動勾選） |
+| G | `rating` | integer (1–5) | 整體滿意度評分（純檢討檔未評分可留空） |
+| H | `what_worked` | string | 成效亮點與受歡迎環節 |
+| I | `lessons_learned` | string | 踩雷點、突發狀況與下次避坑提醒 |
+| J | `actual_volunteers` | string | 實際動員志工數與人力負荷觀察 |
+| K | `raw_retro_text` | string | 完整檢討心得或上傳 PDF／Word 會議紀錄全文，**永不覆寫原文** |
+| L | `reporter` | string | 回報人姓名或「匿名」 |
+| M | `submitted_at` | ISO-8601 | 提交時間 |
+| N | `status` | enum | `pending` / `processed` / `needs_info` / `archived` |
+| O | `applied_idea_ids` | CSV IDs | 整理後實際回寫（或新拆出變體）的 `IDEA-XXXX` |
+| P | `retro_note` | string | 整理摘要（含拆出的新變體點子說明或追問） |
+
 ## 安全與冪等規範
 
 1. **禁止整表清除重寫**：更新既有列一律定位精確列號（例：`canonical_ideas!A5:U5`）；新增列一律用 `append`。
-2. **禁止覆寫 `raw_text`**：更新 `raw_inbox` 時只改 `G:I`（`status`, `linked_idea_id`, `triage_note`）。
+2. **禁止覆寫原始輸入**：更新 `raw_inbox` 時只改 `G:I`（`status`, `linked_idea_id`, `triage_note`）；更新 `retro_inbox` 時只改 `N:P`（`status`, `applied_idea_ids`, `retro_note`）。
 3. **公式注入防護**：透過 `scripts/sheets-codec.mjs` 編碼，任何以 `=`, `+`, `-`, `@` 開頭的文字自動加前置單引號 `'`。
 4. **批次寫入格式**：使用 `gsheets mutate batch <SPREADSHEET_ID> -f batch.json`，每個 op 使用 `"data": [[...]]`（絕不使用 `"values"`）。

@@ -7,6 +7,7 @@ import {
   validateCanonicalIdea,
   validatePlanRequest,
   validateOrganizeDigest,
+  validateRetroSubmission,
 } from './validate.mjs';
 import { buildEventPlanRecord } from './export-plan.mjs';
 
@@ -62,6 +63,20 @@ export class LocalSheetStore {
     wb.plan_requests.push(encodeRow('plan_requests', reqObj));
     this.saveWorkbook(wb);
     return reqObj;
+  }
+
+  submitRetro(retroObj) {
+    const check = validateRetroSubmission(retroObj);
+    if (!check.valid) throw new Error(`retro_submission 驗證失敗：${check.errors.join('；')}`);
+    const wb = this.loadWorkbook();
+    if (!wb.retro_inbox) wb.retro_inbox = [SHEET_HEADERS.retro_inbox];
+    wb.retro_inbox.push(encodeRow('retro_inbox', retroObj));
+    this.saveWorkbook(wb);
+    return retroObj;
+  }
+
+  listPendingRetros() {
+    return this.readSheet('retro_inbox').filter((r) => r.data.status === 'pending');
   }
 
   listPending() {
@@ -175,12 +190,48 @@ export class LocalSheetStore {
     return updated;
   }
 
+  applyRetroBatch({ updatedIdeas = [], newVariantIdeas = [], retroUpdates = [] }) {
+    for (const item of updatedIdeas) {
+      const check = validateCanonicalIdea(item.idea);
+      if (!check.valid) throw new Error(`復盤更新點子 ${item.idea?.idea_id} 驗證失敗：${check.errors.join('；')}`);
+    }
+    for (const idea of newVariantIdeas) {
+      const check = validateCanonicalIdea(idea);
+      if (!check.valid) throw new Error(`復盤拆出變體 ${idea?.idea_id} 驗證失敗：${check.errors.join('；')}`);
+    }
+
+    const wb = this.loadWorkbook();
+    for (const { rowNumber, idea } of updatedIdeas) {
+      if (!wb.canonical_ideas[rowNumber - 1]) throw new Error(`canonical_ideas 列號 ${rowNumber} 不存在`);
+      wb.canonical_ideas[rowNumber - 1] = encodeRow('canonical_ideas', idea);
+    }
+    for (const idea of newVariantIdeas) {
+      wb.canonical_ideas.push(encodeRow('canonical_ideas', idea));
+    }
+    for (const { rowNumber, status, applied_idea_ids = [], retro_note = '' } of retroUpdates) {
+      const row = wb.retro_inbox?.[rowNumber - 1];
+      if (!row) throw new Error(`retro_inbox 列號 ${rowNumber} 不存在`);
+      // 只更新 N:P 欄，保留原始檢討紀錄
+      row[13] = status;
+      row[14] = applied_idea_ids.join(',');
+      row[15] = retro_note;
+    }
+
+    this.saveWorkbook(wb);
+    return {
+      updatedIdeas: updatedIdeas.length,
+      newVariantIdeas: newVariantIdeas.length,
+      retroUpdated: retroUpdates.length,
+    };
+  }
+
   stats() {
     const raw = this.readSheet('raw_inbox');
     const ideas = this.listIdeas();
     const requests = this.readSheet('plan_requests');
     const plans = this.readSheet('event_plans');
     const logs = this.readSheet('organize_logs');
+    const retros = this.readSheet('retro_inbox');
     return {
       raw_inbox: {
         total: raw.length,
@@ -198,6 +249,11 @@ export class LocalSheetStore {
       },
       event_plans: plans.length,
       organize_logs: logs.length,
+      retro_inbox: {
+        total: retros.length,
+        pending: retros.filter((r) => r.data.status === 'pending').length,
+        processed: retros.filter((r) => r.data.status === 'processed').length,
+      },
     };
   }
 }

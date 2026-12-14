@@ -36,6 +36,7 @@
           <button type="button" class="nav-pill is-active" data-tab-trigger="capture">投遞點子</button>
           <button type="button" class="nav-pill" data-tab-trigger="vault">點子藏寶庫</button>
           <button type="button" class="nav-pill" data-tab-trigger="plans">活動企劃</button>
+          <button type="button" class="nav-pill" data-tab-trigger="retro">活動復盤</button>
         </nav>
 
         <div class="header-actions">
@@ -101,21 +102,26 @@
           <div class="workspace-tabs" role="tablist" aria-label="工作區切換">
             <button type="button" role="tab" id="tab-capture" aria-selected="true" aria-controls="panel-capture" class="tab-btn is-active" data-tab-trigger="capture">
               <span class="tab-icon" data-icon="pen" aria-hidden="true"></span>
-              <span>投遞鬼點子</span>
+              <span>投遞點子</span>
             </button>
             <button type="button" role="tab" id="tab-vault" aria-selected="false" aria-controls="panel-vault" class="tab-btn" data-tab-trigger="vault">
               <span class="tab-icon" data-icon="archive" aria-hidden="true"></span>
-              <span>點子藏寶庫</span>
+              <span>藏寶庫</span>
             </button>
             <button type="button" role="tab" id="tab-plans" aria-selected="false" aria-controls="panel-plans" class="tab-btn" data-tab-trigger="plans">
               <span class="tab-icon" data-icon="calendar" aria-hidden="true"></span>
-              <span>活動企劃與申請</span>
+              <span>活動企劃</span>
+            </button>
+            <button type="button" role="tab" id="tab-retro" aria-selected="false" aria-controls="panel-retro" class="tab-btn" data-tab-trigger="retro">
+              <span class="tab-icon" data-icon="retro" aria-hidden="true"></span>
+              <span>活動復盤</span>
             </button>
           </div>
 
           <div id="panel-capture" role="tabpanel" aria-labelledby="tab-capture" class="tab-panel"></div>
           <div id="panel-vault" role="tabpanel" aria-labelledby="tab-vault" class="tab-panel" hidden></div>
           <div id="panel-plans" role="tabpanel" aria-labelledby="tab-plans" class="tab-panel" hidden></div>
+          <div id="panel-retro" role="tabpanel" aria-labelledby="tab-retro" class="tab-panel" hidden></div>
         </div>
       </section>
     </main>

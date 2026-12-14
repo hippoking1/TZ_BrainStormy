@@ -2,6 +2,7 @@ import { DEMO_IDEAS, DEMO_PLANS } from './demo-data.js';
 
 const DEMO_INBOX_KEY = 'tz_brainstormy_demo_inbox_v1';
 const DEMO_REQUESTS_KEY = 'tz_brainstormy_demo_requests_v1';
+const DEMO_RETROS_KEY = 'tz_brainstormy_demo_retros_v1';
 
 function readDemoList(key) {
   try {
@@ -87,6 +88,12 @@ export class BrainStormyApi {
     return Array.isArray(data.items) ? data.items : [];
   }
 
+  async fetchRetros() {
+    if (!this.isLive) return readDemoList(DEMO_RETROS_KEY);
+    const data = await this.getJson('retros');
+    return Array.isArray(data.items) ? data.items : [];
+  }
+
   getLocalRecentCaptures() {
     return readDemoList(DEMO_INBOX_KEY);
   }
@@ -152,5 +159,37 @@ export class BrainStormyApi {
       ...payload,
     });
     return { ok: true, mode: 'live', request_id: res.request_id };
+  }
+
+  async submitRetro(payload) {
+    if (!payload.event_name?.trim()) throw new Error('請填寫活動名稱');
+    const hasBody =
+      Boolean(payload.what_worked?.trim()) ||
+      Boolean(payload.lessons_learned?.trim()) ||
+      Boolean(payload.raw_retro_text?.trim());
+    if (!hasBody) throw new Error('請填寫活動亮點、踩雷提醒或檢討紀錄內容其中至少一項');
+
+    if (!this.isLive) {
+      const list = readDemoList(DEMO_RETROS_KEY);
+      const item = {
+        ...payload,
+        retro_id: `RETRO-${formatYmd()}-${String(list.length + 1).padStart(3, '0')}`,
+        related_idea_ids: Array.isArray(payload.related_idea_ids)
+          ? payload.related_idea_ids.join(',')
+          : String(payload.related_idea_ids || ''),
+        status: 'pending',
+        applied_idea_ids: '',
+        retro_note: '',
+        submitted_at: new Date().toISOString(),
+      };
+      writeDemoList(DEMO_RETROS_KEY, [item, ...list]);
+      return { ok: true, mode: 'demo', retro_id: item.retro_id };
+    }
+
+    const res = await this.postJson({
+      action: 'submit_retro',
+      ...payload,
+    });
+    return { ok: true, mode: 'live', retro_id: res.retro_id };
   }
 }

@@ -80,6 +80,24 @@ export const SHEET_HEADERS = {
     'needs_info_count',
     'digest_markdown',
   ],
+  retro_inbox: [
+    'retro_id',
+    'event_name',
+    'occasion',
+    'event_date',
+    'plan_id',
+    'related_idea_ids',
+    'rating',
+    'what_worked',
+    'lessons_learned',
+    'actual_volunteers',
+    'raw_retro_text',
+    'reporter',
+    'submitted_at',
+    'status',
+    'applied_idea_ids',
+    'retro_note',
+  ],
 };
 
 const FORMULA_TRIGGER_RE = /^[=+\-@]/;
@@ -212,6 +230,27 @@ export function encodeRow(sheetName, obj) {
     ];
   }
 
+  if (sheetName === 'retro_inbox') {
+    return [
+      sanitizeCell(obj.retro_id),
+      sanitizeCell(obj.event_name),
+      sanitizeCell(obj.occasion),
+      sanitizeCell(obj.event_date),
+      sanitizeCell(obj.plan_id ?? ''),
+      sanitizeCell((obj.related_idea_ids ?? []).join(',')),
+      obj.rating !== undefined && obj.rating !== null && obj.rating !== '' ? String(obj.rating) : '',
+      sanitizeCell(obj.what_worked ?? ''),
+      sanitizeCell(obj.lessons_learned ?? ''),
+      sanitizeCell(obj.actual_volunteers ?? ''),
+      sanitizeCell(obj.raw_retro_text ?? ''),
+      sanitizeCell(obj.reporter ?? '匿名'),
+      sanitizeCell(obj.submitted_at),
+      sanitizeCell(obj.status ?? 'pending'),
+      sanitizeCell((obj.applied_idea_ids ?? []).join(',')),
+      sanitizeCell(obj.retro_note ?? ''),
+    ];
+  }
+
   throw new Error(`不支援的分頁名稱：${sheetName}`);
 }
 
@@ -322,6 +361,26 @@ export function decodeRows(sheetName, rows2D) {
         needs_info_count: Number.parseInt(get(5), 10) || 0,
         digest_markdown: get(6),
       };
+    } else if (sheetName === 'retro_inbox') {
+      const ratingRaw = get(6);
+      data = {
+        retro_id: get(0),
+        event_name: get(1),
+        occasion: get(2),
+        event_date: get(3),
+        plan_id: get(4),
+        related_idea_ids: splitCsvField(row[5]),
+        rating: ratingRaw ? Number.parseInt(ratingRaw, 10) : null,
+        what_worked: get(7),
+        lessons_learned: get(8),
+        actual_volunteers: get(9),
+        raw_retro_text: get(10),
+        reporter: get(11) || '匿名',
+        submitted_at: get(12),
+        status: get(13) || 'pending',
+        applied_idea_ids: splitCsvField(row[14]),
+        retro_note: get(15),
+      };
     }
 
     results.push({ rowNumber, data });
@@ -380,6 +439,46 @@ export function buildOrganizeBatch({ updatedIdeas = [], newIdeas = [], rawUpdate
       op: 'append',
       range: 'organize_logs!A1',
       data: [encodeRow('organize_logs', digest)],
+    });
+  }
+
+  return ops;
+}
+
+/**
+ * 產生 Retro Mode 批次寫入檔：更新受影響既有 IDEA（升格 proven）、新增拆出的改良變體點子、僅更新 retro_inbox N:P 欄。
+ */
+export function buildRetroBatch({ updatedIdeas = [], newVariantIdeas = [], retroUpdates = [] }) {
+  const ops = [];
+
+  for (const { rowNumber, idea } of updatedIdeas) {
+    if (!Number.isInteger(rowNumber) || rowNumber < 2) {
+      throw new Error(`updatedIdeas 需要有效的 1-based rowNumber (>= 2)，收到：${rowNumber}`);
+    }
+    ops.push({
+      op: 'write',
+      range: `canonical_ideas!A${rowNumber}:U${rowNumber}`,
+      data: [encodeRow('canonical_ideas', idea)],
+    });
+  }
+
+  if (newVariantIdeas.length > 0) {
+    ops.push({
+      op: 'append',
+      range: 'canonical_ideas!A1',
+      data: newVariantIdeas.map((idea) => encodeRow('canonical_ideas', idea)),
+    });
+  }
+
+  for (const { rowNumber, status, applied_idea_ids = [], retro_note = '' } of retroUpdates) {
+    if (!Number.isInteger(rowNumber) || rowNumber < 2) {
+      throw new Error(`retroUpdates 需要有效的 1-based rowNumber (>= 2)，收到：${rowNumber}`);
+    }
+    // 嚴格只更新 N:P 欄，絕不覆寫原始檢討內容
+    ops.push({
+      op: 'write',
+      range: `retro_inbox!N${rowNumber}:P${rowNumber}`,
+      data: [[sanitizeCell(status), sanitizeCell(applied_idea_ids.join(',')), sanitizeCell(retro_note)]],
     });
   }
 

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "retro-submission.schema.json",
+  "title": "Retro Submission",
+  "description": "活動結束後由 Web App 提交的復盤表單或檢討會議紀錄（PDF/Word），寫入 retro_inbox 等待整理回寫至 canonical_ideas。",
+  "type": "object",
+  "required": ["retro_id", "event_name", "occasion", "event_date", "reporter", "submitted_at", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "retro_id": {
+      "type": "string",
+      "pattern": "^RETRO-[0-9]{8}-[0-9]{3,}$",
+      "description": "唯一編號，例：RETRO-20261214-001"
+    },
+    "event_name": { "type": "string", "minLength": 2, "maxLength": 150 },
+    "occasion": { "type": "string", "minLength": 1 },
+    "event_date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+    "plan_id": { "type": "string", "description": "選填，來源企劃編號 PLAN-..." },
+    "related_idea_ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "rating": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "maximum": 5,
+      "description": "活動整體或該環節滿意度 1–5（上傳純檢討檔未打分時可為 null）"
+    },
+    "what_worked": { "type": "string", "maxLength": 10000 },
+    "lessons_learned": { "type": "string", "maxLength": 10000 },
+    "actual_volunteers": { "type": "string", "maxLength": 120 },
+    "raw_retro_text": {
+      "type": "string",
+      "maxLength": 15000,
+      "description": "完整檢討文字或上傳之 PDF／Word 會議紀錄抽取全文，永不覆寫"
+    },
+    "reporter": { "type": "string", "minLength": 1, "default": "匿名" },
+    "submitted_at": { "type": "string", "format": "date-time" },
+    "status": { "type": "string", "enum": ["pending", "processed", "needs_info", "archived"] },
+    "applied_idea_ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "retro_note": { "type": "string" }
+  }
+}

@@ -11,6 +11,7 @@ import { iconSvg } from './ui/icons.js';
 import { mountCapturePanel } from './ui/capture-panel.js';
 import { mountIdeasVault, renderIdeaDetailHtml } from './ui/ideas-vault.js';
 import { mountPlanStudio } from './ui/plan-studio.js';
+import { mountRetroPanel } from './ui/retro-panel.js';
 import { renderSettingsDialog } from './ui/settings-dialog.js';
 
 // Modern Web Guidance: <dialog closedby="any"> Safari light-dismiss fallback
@@ -66,6 +67,7 @@ const tabPanels = {
   capture: document.querySelector('#panel-capture'),
   vault: document.querySelector('#panel-vault'),
   plans: document.querySelector('#panel-plans'),
+  retro: document.querySelector('#panel-retro'),
 };
 
 function activateTab(tabName) {
@@ -163,19 +165,36 @@ const vaultPanel = mountIdeasVault(tabPanels.vault, {
   onOpenIdea: openIdeaModal,
 });
 
+const retroPanel = mountRetroPanel(tabPanels.retro, {
+  api,
+  showToast,
+  onSubmitted: () => syncAllData(),
+});
+
 const planPanel = mountPlanStudio(tabPanels.plans, {
   api,
   showToast,
   onOpenPlan: openPlanModal,
+  onOpenRetroForPlan: (planId) => {
+    retroPanel.prefillFromPlan(planId);
+    activateTab('retro');
+    document.querySelector('#main-workspace')?.scrollIntoView({ behavior: 'smooth' });
+  },
   onRequestCreated: () => syncAllData(),
 });
 
 async function syncAllData() {
   updateConnectionIndicator();
   try {
-    const [ideas, plans, requests] = await Promise.all([api.fetchIdeas(), api.fetchPlans(), api.fetchRequests()]);
+    const [ideas, plans, requests, retros] = await Promise.all([
+      api.fetchIdeas(),
+      api.fetchPlans(),
+      api.fetchRequests(),
+      api.fetchRetros(),
+    ]);
     vaultPanel.setIdeas(ideas);
     planPanel.setData({ plans, requests });
+    retroPanel.setData({ plans, ideas, retros });
     statIdeas.textContent = String(ideas.length);
     statPlans.textContent = String(plans.length);
     statPending.textContent = String(api.getLocalRecentCaptures().length);

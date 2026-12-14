@@ -3,7 +3,7 @@ import { escapeHtml } from '../lib/markdown-safe.js';
 import { downloadPlanCsv, downloadPlanDocx, downloadPlanMarkdown } from '../lib/exporters.js';
 import { iconSvg } from './icons.js';
 
-export function mountPlanStudio(container, { api, onOpenPlan, onRequestCreated, showToast }) {
+export function mountPlanStudio(container, { api, onOpenPlan, onOpenRetroForPlan, onRequestCreated, showToast }) {
   let plans = [];
   let requests = [];
 
@@ -148,6 +148,7 @@ export function mountPlanStudio(container, { api, onOpenPlan, onRequestCreated, 
               <button type="button" class="btn btn-secondary" data-dl-docx="${escapeHtml(plan.plan_id)}">${iconSvg('download')}<span>Word (.docx)</span></button>
               <button type="button" class="btn btn-ghost" data-dl-csv="${escapeHtml(plan.plan_id)}">${iconSvg('download')}<span>Excel (.csv)</span></button>
               <button type="button" class="btn btn-ghost" data-dl-md="${escapeHtml(plan.plan_id)}">${iconSvg('download')}<span>Markdown</span></button>
+              <button type="button" class="btn btn-ghost" data-retro-plan="${escapeHtml(plan.plan_id)}">${iconSvg('retro')}<span>填寫活動復盤</span></button>
             </div>
           </article>
         `;
@@ -165,6 +166,12 @@ export function mountPlanStudio(container, { api, onOpenPlan, onRequestCreated, 
       btn.addEventListener('click', () => {
         const p = plans.find((x) => x.plan_id === btn.dataset.dlMd);
         if (p) downloadPlanMarkdown(p);
+      });
+    });
+
+    planList.querySelectorAll('[data-retro-plan]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        onOpenRetroForPlan?.(btn.dataset.retroPlan);
       });
     });
 

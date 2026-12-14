@@ -89,14 +89,25 @@ description: >-
 
 ---
 
-### Mode 4：Retro（活動後復盤回寫）
+### Mode 4：Retro（活動後復盤整理與回寫）
 
-當活動結束後，使用者回報各環節成效、實際人力或踩雷紀錄時執行：
+當活動結束後，使用者口述回報成效／踩雷紀錄，或由 `/automation`／手動觸發整理 `retro_inbox` 分頁內 `status === "pending"` 的檢討紀錄（含上傳之檢討會議 PDF／Word 全文）時執行：
 
-1. 鎖定本次實際採用的 `IDEA-XXXX` 清單（可透過對應的 `event_plans.used_idea_ids` 快速定位）。
-2. 為每個採用的點子補上一筆 `execution_history`（`event_name`、`occasion`、`date`、`rating` 1–5、`what_worked`、`lessons_learned`、`actual_volunteers`），並將 `maturity` 升格為 `"proven"`。
-3. 通過 `node scripts/validate.mjs --type idea` 驗證後，精確更新對應列回寫 `canonical_ideas`。
-4. **完成條件**：所有回報點子的 `execution_history` 皆已追加且 `maturity` 更新為 `proven`，回覆更新摘要。
+1. **讀取待整理復盤**：
+   - 批次模式：讀取 `retro_inbox` 篩出 `status === "pending"` 的列；若為 0 筆則直接跳過。同時讀取 `canonical_ideas`（保留每列 `rowNumber`）與 `event_plans`（若 `plan_id` 有值可反查 `used_idea_ids`）。
+   - 對話模式：由使用者輸入鎖定對應的 `IDEA-XXXX`。
+2. **拆解與對應回寫（核心整理能力）**：
+   - 根據 `related_idea_ids`、`plan_id` 或檢討內容語意，比對出本次活動涉及的每筆既有 `IDEA-XXXX`。
+   - 為每筆受影響的 `IDEA-XXXX` 追加一筆 `execution_history`（`event_name`、`occasion`、`date`、`rating` 1–5、`what_worked`、`lessons_learned`、`actual_volunteers`），並將 `maturity` 升格為 `"proven"`。
+   - **改良點子自動萃取**：若檢討內容（`raw_retro_text` 或 `lessons_learned`）明確提出「明年可改做 XXX」的全新改良做法，自動將其拆出為新 `Canonical Idea`（設為衍生變體 `variant`，並與原 `IDEA-XXXX` 互填 `related_idea_ids`），讓檢討會上的靈感不流失。
+   - 若某筆 `retro_inbox` 無法對應任何既有點子、且本身描述過於空泛，標記為 `needs_info` 並在 `retro_note` 寫入追問。
+3. **驗證與安全回寫**：
+   - 所有更新／新增的 `Canonical Idea` 必過 `node scripts/validate.mjs --type idea`。
+   - 使用 `scripts/sheets-codec.mjs` 的 `buildRetroBatch` 產出批次寫入檔（或呼叫 `local-store.mjs apply-retro`）：
+     - 既有 `canonical_ideas` 精確列號更新
+     - 新拆出改良變體 `append` 至 `canonical_ideas`
+     - `retro_inbox` **僅更新 `N:P` 欄**（`status`, `applied_idea_ids`, `retro_note`），永久保留原始檢討內容
+4. **完成條件**：每筆待處理復盤皆已轉為 `processed` 或 `needs_info`、對應點子已追加 `execution_history` 並升格 `proven`、回覆整理摘要（含踩雷提醒與新拆出的改良點子清單）。
 
 ---
 
