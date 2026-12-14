@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "event-plan.schema.json",
+  "title": "Event Plan",
+  "description": "活動發想與完整 Run-of-Show 流程企劃，寫回 Google Sheets event_plans 供 Web App 顯示與下載。",
+  "type": "object",
+  "required": [
+    "plan_id",
+    "event_name",
+    "occasion",
+    "target_date",
+    "audiences",
+    "venue",
+    "summary",
+    "idea_selections",
+    "run_of_show",
+    "volunteer_roles",
+    "checklist",
+    "status",
+    "created_at",
+    "updated_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "plan_id": {
+      "type": "string",
+      "pattern": "^PLAN-[0-9]{8}-[0-9]{3,}$"
+    },
+    "request_id": {
+      "type": "string",
+      "description": "若由 plan_requests 觸發則填入對應 REQ ID，否則空字串"
+    },
+    "event_name": { "type": "string", "minLength": 2, "maxLength": 150 },
+    "occasion": { "type": "string", "minLength": 1 },
+    "target_date": { "type": "string", "description": "YYYY-MM-DD 或預計檔期說明" },
+    "audiences": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "venue": { "type": "string", "minLength": 1 },
+    "budget_tier": {
+      "type": "string",
+      "enum": ["free", "low", "medium", "high", "unknown"]
+    },
+    "duration_hours": { "type": "number", "minimum": 0.5 },
+    "summary": { "type": "string", "minLength": 10, "maxLength": 1000 },
+    "idea_selections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["origin_type", "title", "fit_reason"],
+        "additionalProperties": false,
+        "properties": {
+          "origin_type": { "type": "string", "enum": ["existing", "remix", "net_new"] },
+          "source_idea_ids": { "type": "array", "items": { "type": "string" } },
+          "contributors": { "type": "array", "items": { "type": "string" } },
+          "title": { "type": "string" },
+          "fit_reason": { "type": "string" },
+          "adaptation_notes": { "type": "string" }
+        }
+      }
+    },
+    "run_of_show": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["time_slot", "duration_min", "segment", "activity_detail", "owner_team"],
+        "additionalProperties": false,
+        "properties": {
+          "time_slot": { "type": "string", "description": "例：09:00-09:20" },
+          "duration_min": { "type": "integer", "minimum": 1 },
+          "segment": { "type": "string", "description": "環節名稱" },
+          "activity_detail": { "type": "string", "description": "具體執行內容與互動方式" },
+          "idea_refs": { "type": "array", "items": { "type": "string" } },
+          "owner_team": { "type": "string", "description": "負責功能組（如機動、音控、人文、課務、香積）" },
+          "volunteers_needed": { "type": "string" },
+          "props_and_notes": { "type": "string" }
+        }
+      }
+    },
+    "volunteer_roles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["team", "headcount", "responsibilities"],
+        "additionalProperties": false,
+        "properties": {
+          "team": { "type": "string" },
+          "headcount": { "type": "string" },
+          "responsibilities": { "type": "string" }
+        }
+      }
+    },
+    "checklist": {
+      "type": "object",
+      "required": ["eco_and_veg", "accessibility_and_safety", "rain_or_backup_plan"],
+      "additionalProperties": false,
+      "properties": {
+        "eco_and_veg": { "type": "array", "items": { "type": "string" } },
+        "accessibility_and_safety": { "type": "array", "items": { "type": "string" } },
+        "rain_or_backup_plan": { "type": "array", "items": { "type": "string" } },
+        "supplies": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "ready", "archived"]
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  }
+}

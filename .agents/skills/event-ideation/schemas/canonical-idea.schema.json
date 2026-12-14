@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "canonical-idea.schema.json",
+  "title": "Canonical Idea",
+  "description": "整理、去重合併並完成多維度標籤化後的正式點子卡片。",
+  "type": "object",
+  "required": [
+    "idea_id",
+    "title",
+    "one_liner",
+    "details",
+    "occasions",
+    "themes",
+    "formats",
+    "audiences",
+    "venues",
+    "budget_tier",
+    "prep_lead_time",
+    "volunteer_scale",
+    "maturity",
+    "mention_count",
+    "contributors",
+    "source_raw_ids",
+    "created_at",
+    "updated_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "idea_id": {
+      "type": "string",
+      "pattern": "^IDEA-[0-9]{4,}$",
+      "description": "唯一編號，例：IDEA-0001"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 120
+    },
+    "one_liner": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 300,
+      "description": "一句話講清這個點子怎麼玩、亮點是什麼"
+    },
+    "details": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 15000,
+      "description": "整合後的做法步驟、注意事項與不同來源的互補或分歧觀點"
+    },
+    "occasions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "themes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "formats": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "audiences": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "venues": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "budget_tier": {
+      "type": "string",
+      "enum": ["free", "low", "medium", "high", "unknown"]
+    },
+    "prep_lead_time": {
+      "type": "string",
+      "enum": ["instant", "short", "medium", "long", "unknown"]
+    },
+    "volunteer_scale": {
+      "type": "string",
+      "enum": ["solo", "small", "medium", "large", "unknown"]
+    },
+    "maturity": {
+      "type": "string",
+      "enum": ["spark", "draft", "actionable", "proven"]
+    },
+    "mention_count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "被獨立提及或合併的次數，反映團隊共鳴度"
+    },
+    "contributors": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "source_raw_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" }
+    },
+    "related_idea_ids": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": []
+    },
+    "open_questions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": [],
+      "description": "尚待釐清的細節追問，避免腦補"
+    },
+    "execution_history": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "required": ["event_name", "date", "rating", "what_worked"],
+        "additionalProperties": false,
+        "properties": {
+          "event_name": { "type": "string" },
+          "occasion": { "type": "string" },
+          "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+          "rating": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "what_worked": { "type": "string" },
+          "lessons_learned": { "type": "string" },
+          "actual_volunteers": { "type": "string" }
+        }
+      }
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  }
+}

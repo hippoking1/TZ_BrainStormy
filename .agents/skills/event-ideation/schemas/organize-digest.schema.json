@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "organize-digest.schema.json",
+  "title": "Organize Digest",
+  "description": "每次排程整理執行的摘要紀錄，寫入 Google Sheets organize_logs 分頁。",
+  "type": "object",
+  "required": [
+    "run_id",
+    "run_at",
+    "pending_found",
+    "created_count",
+    "merged_count",
+    "needs_info_count",
+    "digest_markdown"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^RUN-[0-9]{8}-[0-9]{6}$"
+    },
+    "run_at": { "type": "string", "format": "date-time" },
+    "pending_found": { "type": "integer", "minimum": 0 },
+    "created_count": { "type": "integer", "minimum": 0 },
+    "merged_count": { "type": "integer", "minimum": 0 },
+    "needs_info_count": { "type": "integer", "minimum": 0 },
+    "created_idea_ids": { "type": "array", "items": { "type": "string" } },
+    "merged_idea_ids": { "type": "array", "items": { "type": "string" } },
+    "needs_info_raw_ids": { "type": "array", "items": { "type": "string" } },
+    "digest_markdown": { "type": "string", "minLength": 1, "maxLength": 45000 }
+  }
+}

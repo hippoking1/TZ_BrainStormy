@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "raw-capture.schema.json",
+  "title": "Raw Capture",
+  "description": "未經整理的零散點子原話，保留提議人與時間，永不覆寫原文。",
+  "type": "object",
+  "required": ["raw_id", "raw_text", "contributor", "source_channel", "captured_at", "status"],
+  "additionalProperties": false,
+  "properties": {
+    "raw_id": {
+      "type": "string",
+      "pattern": "^RAW-[0-9]{8}-[0-9]{3,}$",
+      "description": "唯一編號，例：RAW-20261214-001"
+    },
+    "raw_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 10000,
+      "description": "原始輸入文字，保留原貌不改寫"
+    },
+    "contributor": {
+      "type": "string",
+      "minLength": 1,
+      "default": "匿名"
+    },
+    "source_channel": {
+      "type": "string",
+      "enum": ["web", "line", "meeting", "chat", "sheet"]
+    },
+    "occasion_hint": {
+      "type": "string",
+      "description": "提議人當下聯想到的場合文字或 slug（選填）"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["pending", "processed", "needs_info", "archived"]
+    },
+    "linked_idea_id": {
+      "type": "string",
+      "description": "整理後關聯的 Canonical Idea ID，未關聯時為空字串"
+    },
+    "triage_note": {
+      "type": "string",
+      "description": "整理備註（例如合併原因或需要原提議人補充的問題）"
+    }
+  }
+}

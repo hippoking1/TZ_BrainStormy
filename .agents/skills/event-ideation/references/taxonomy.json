@@ -1,0 +1,217 @@
+{
+  "version": "1.0.0",
+  "description": "活動金頭腦（event-ideation）單一真相來源分類法（Single Source of Truth）。同時供 Agent Skill、驗證腳本與未來 Web App 前端篩選器使用。",
+  "facets": {
+    "occasions": [
+      {
+        "slug": "vesak",
+        "label": "浴佛節（三節合一）",
+        "group": "tzuchi",
+        "description": "佛誕日、母親節、全球慈濟日三節合一慶典與浴佛祈福活動",
+        "aliases": ["浴佛", "三節合一", "母親節浴佛"]
+      },
+      {
+        "slug": "auspicious-month",
+        "label": "七月吉祥月",
+        "group": "tzuchi",
+        "description": "農曆七月吉祥月祈福會、正信破迷思、齋戒茹素與環保減碳推廣",
+        "aliases": ["吉祥月", "祈福會", "七月祈福"]
+      },
+      {
+        "slug": "year-end-blessing",
+        "label": "歲末祝福",
+        "group": "tzuchi",
+        "description": "歲末祝福感恩會、福慧紅包結緣、年度回顧與社區感恩互動",
+        "aliases": ["歲末", "感恩會", "福慧紅包"]
+      },
+      {
+        "slug": "charity-winter",
+        "label": "冬令發放／圍爐",
+        "group": "tzuchi",
+        "description": "冬令物資發放、照顧戶歲末圍爐、義剪與溫馨關懷市集",
+        "aliases": ["冬令", "圍爐", "照顧戶發放"]
+      },
+      {
+        "slug": "sprout-scholarship",
+        "label": "新芽獎學金",
+        "group": "tzuchi",
+        "description": "新芽獎學金頒獎典禮、學子勉勵互動、親子陪伴與成長交流",
+        "aliases": ["新芽", "獎學金頒獎", "新芽頒獎"]
+      },
+      {
+        "slug": "eco-disaster-pagamo",
+        "label": "環保防災競賽（PaGamO／Pogam）",
+        "group": "tzuchi",
+        "description": "慈濟 × PaGamO 環保防災勇士 PK 賽、校內賽／縣市賽周邊闖關與親師生互動攤位",
+        "aliases": ["PaGamO", "Pogam", "環保防災勇士", "電競防災"]
+      },
+      {
+        "slug": "eco-day",
+        "label": "環保日／蔬食市集",
+        "group": "tzuchi",
+        "description": "社區環保日、淨灘、無塑市集、蔬食推廣與減碳體驗活動",
+        "aliases": ["環保日", "蔬食市集", "推素市集", "無塑市集"]
+      },
+      {
+        "slug": "volunteer-gathering",
+        "label": "志工精進／聯誼",
+        "group": "tzuchi",
+        "description": "慈誠委員共修、志工培訓、組隊聯誼、慶生與幹部共識營",
+        "aliases": ["共修", "組隊聯誼", "志工培訓", "精進日"]
+      },
+      {
+        "slug": "campus-youth",
+        "label": "慈青／大愛媽媽／校園愛灑",
+        "group": "tzuchi",
+        "description": "慈青社團、大愛媽媽進校園、品格教育營隊與年輕世代接引",
+        "aliases": ["慈青", "大愛媽媽", "校園愛灑", "人文營"]
+      },
+      {
+        "slug": "community-outreach",
+        "label": "社區愛灑／鄰里互動",
+        "group": "general",
+        "description": "社區茶會、鄰里關懷、里民交流與常態性社區推廣活動",
+        "aliases": ["愛灑", "社區茶會", "鄰里活動"]
+      },
+      {
+        "slug": "workshop-lecture",
+        "label": "講座／工作坊／人文課程",
+        "group": "general",
+        "description": "主題講座、讀書會、茶道花道手作與技能學習型活動",
+        "aliases": ["講座", "讀書會", "工作坊", "課程"]
+      },
+      {
+        "slug": "family-fun",
+        "label": "親子體驗／園遊會",
+        "group": "general",
+        "description": "面向親子家庭的闖關、遊戲、戶外野餐與園遊會型態",
+        "aliases": ["親子活動", "園遊會", "體驗營"]
+      },
+      {
+        "slug": "online-campaign",
+        "label": "線上社群／數位互動",
+        "group": "general",
+        "description": "LINE 官方帳號挑戰、社群打卡、線上講座或雲端祈福活動",
+        "aliases": ["線上活動", "社群行銷", "雲端祈福"]
+      },
+      {
+        "slug": "disaster-prep",
+        "label": "防災教育／公益推廣",
+        "group": "general",
+        "description": "防災演練、急救包教學、骨髓驗血宣導或其他公益倡議",
+        "aliases": ["防災教育", "防災演練", "公益宣導"]
+      },
+      {
+        "slug": "any-occasion",
+        "label": "萬用／不限場合",
+        "group": "general",
+        "description": "可套用於多種活動的暖場、動線巧思、結緣品或互動機制",
+        "aliases": ["通用", "萬用", "不限場合"]
+      }
+    ],
+    "themes": [
+      {
+        "slug": "vegetarian-eco",
+        "label": "茹素環保／淨零減碳",
+        "description": "推廣蔬食、減塑、循環餐具、資源分類與節能減碳"
+      },
+      {
+        "slug": "filial-gratitude",
+        "label": "孝親感恩／祈福正信",
+        "description": "報父母恩、社區感恩、正信祈福與生命祝福"
+      },
+      {
+        "slug": "humanism",
+        "label": "慈濟人文／茶花手語",
+        "description": "靜思茶道、花道、手語演繹、書法靜思語與美學營造"
+      },
+      {
+        "slug": "youth-tech",
+        "label": "年輕化／數位遊戲互動",
+        "description": "遊戲化闖關、QR 掃碼互動、短影音、電競元素與青年友善設計"
+      },
+      {
+        "slug": "elder-care",
+        "label": "長照敬老／銀髮友善",
+        "description": "樂齡健康促進、失智友善、懷舊互動與無障礙貼心設計"
+      },
+      {
+        "slug": "family-education",
+        "label": "親子共學／品格成長",
+        "description": "親子協作任務、學子激勵、品格教育與生命故事分享"
+      },
+      {
+        "slug": "community-bonding",
+        "label": "社區凝聚／破冰聯誼",
+        "description": "拉近陌生會眾或志工距離、提升參與感與留存互動"
+      },
+      {
+        "slug": "charity-relief",
+        "label": "慈善關懷／防災減災",
+        "description": "災難預防、實作應變、助人體驗與尊重受助者的溫暖設計"
+      }
+    ],
+    "formats": [
+      { "slug": "icebreaker", "label": "破冰暖場", "description": "開場互動、報到小任務或暖場遊戲" },
+      { "slug": "booth-game", "label": "闖關攤位", "description": "分站集點、知識挑戰或互動攤位" },
+      { "slug": "stage-program", "label": "舞台節目／演繹", "description": "戲劇、手語、見證分享或頒獎橋段設計" },
+      { "slug": "diy-workshop", "label": "手作體驗", "description": "現場動手做、環保再生手作或料理體驗" },
+      { "slug": "exhibition", "label": "靜態／互動展覽", "description": "展板故事牆、留言樹、攝影展或沉浸式廊道" },
+      { "slug": "ceremony-ritual", "label": "儀式感設計", "description": "浴佛、祈福、頒獎授證或點燈等核心儀式巧思" },
+      { "slug": "digital-interactive", "label": "數位互動", "description": "LINE Bot、QR 投票、即時大螢幕互動、AR 或線上集點" },
+      { "slug": "gift-souvenir", "label": "結緣品／紀念物", "description": "高記憶點、實用且符合環保理念的結緣品或獎品創意" },
+      { "slug": "publicity-hook", "label": "宣傳吸睛／打卡點", "description": "拍照牆、前導預熱、邀請機制或社群擴散點" },
+      { "slug": "logistics-hack", "label": "動線／人力／餐具巧思", "description": "減少排隊、優化志工輪班、循環餐具回收等營運優化點子" }
+    ],
+    "audiences": [
+      { "slug": "general-public", "label": "社區會眾" },
+      { "slug": "youth-genz", "label": "青年／學生／慈青" },
+      { "slug": "families-kids", "label": "親子家庭／國小學童" },
+      { "slug": "seniors", "label": "銀髮長輩" },
+      { "slug": "volunteers", "label": "內部志工／慈誠委員" },
+      { "slug": "cross-gen", "label": "老中青跨世代" }
+    ],
+    "venues": [
+      { "slug": "jingsi-hall", "label": "靜思堂／聯絡處" },
+      { "slug": "eco-station", "label": "環保教育站" },
+      { "slug": "outdoor-park", "label": "社區公園／戶外廣場" },
+      { "slug": "campus", "label": "校園（禮堂／操場／教室）" },
+      { "slug": "indoor-community", "label": "里民活動中心／室內場館" },
+      { "slug": "online", "label": "線上／實體混合" }
+    ]
+  },
+  "enums": {
+    "budget_tier": [
+      { "slug": "free", "label": "近乎零預算（< 1,000 元或現有物資）" },
+      { "slug": "low", "label": "低預算（1,000 – 10,000 元）" },
+      { "slug": "medium", "label": "中預算（10,000 – 50,000 元）" },
+      { "slug": "high", "label": "高預算（> 50,000 元）" },
+      { "slug": "unknown", "label": "尚未評估" }
+    ],
+    "prep_lead_time": [
+      { "slug": "instant", "label": "當天～3 天內可備妥" },
+      { "slug": "short", "label": "1 – 2 週" },
+      { "slug": "medium", "label": "3 – 6 週" },
+      { "slug": "long", "label": "2 個月以上" },
+      { "slug": "unknown", "label": "尚未評估" }
+    ],
+    "volunteer_scale": [
+      { "slug": "solo", "label": "1 – 2 人" },
+      { "slug": "small", "label": "3 – 8 人" },
+      { "slug": "medium", "label": "10 – 25 人" },
+      { "slug": "large", "label": "30 人以上" },
+      { "slug": "unknown", "label": "尚未評估" }
+    ],
+    "maturity": [
+      { "slug": "spark", "label": "一句靈感（需補細節）" },
+      { "slug": "draft", "label": "有做法輪廓" },
+      { "slug": "actionable", "label": "可直接納入企劃執行" },
+      { "slug": "proven", "label": "已經實戰驗證" }
+    ],
+    "raw_status": ["pending", "processed", "needs_info", "archived"],
+    "source_channel": ["web", "line", "meeting", "chat", "sheet"],
+    "request_status": ["requested", "in_progress", "completed", "cancelled"],
+    "plan_status": ["draft", "ready", "archived"],
+    "origin_type": ["existing", "remix", "net_new"]
+  }
+}

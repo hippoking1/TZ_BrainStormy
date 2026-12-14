@@ -1,0 +1,23 @@
+{
+  "name": "tz-brainstormy-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "test": "node --test tests/web-utils.test.mjs"
+  },
+  "dependencies": {
+    "docx": "^9.5.1",
+    "dompurify": "^3.2.6",
+    "mammoth": "^1.9.1",
+    "marked": "^15.0.12",
+    "pdfjs-dist": "^5.3.93",
+    "tesseract.js": "^6.0.1"
+  },
+  "devDependencies": {
+    "vite": "^6.3.5"
+  }
+}

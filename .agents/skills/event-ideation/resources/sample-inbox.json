@@ -1,0 +1,111 @@
+{
+  "raw_inbox": [
+    {
+      "raw_id": "RAW-20261210-001",
+      "raw_text": "浴佛節外面可以設一個奉茶打卡區，讓小朋友端一杯靜思茶給媽媽喝並拍一張拍立得帶回家，比單純排隊浴佛更有記憶點",
+      "contributor": "明華師姊",
+      "source_channel": "web",
+      "occasion_hint": "浴佛節",
+      "captured_at": "2026-12-10T09:15:00+08:00",
+      "status": "pending",
+      "linked_idea_id": "",
+      "triage_note": ""
+    },
+    {
+      "raw_id": "RAW-20261210-002",
+      "raw_text": "母親節浴佛建議加設親子奉茶感恩區！現場幫親子拍照後直接印出來貼在感恩小卡上帶走，不想印紙本的人也可以掃 QR 下載電子相片比較環保",
+      "contributor": "阿凱",
+      "source_channel": "line",
+      "occasion_hint": "三節合一",
+      "captured_at": "2026-12-10T14:40:00+08:00",
+      "status": "pending",
+      "linked_idea_id": "",
+      "triage_note": ""
+    },
+    {
+      "raw_id": "RAW-20261211-003",
+      "raw_text": "七月吉祥月在公園辦的時候，可以做一份「減碳茹素護照」集點卡，現場設四關：蔬食盲測、不燒金紙碳排計算小測驗、舊布袋網版拓印、許願樹，集滿換環保折疊杯或蔬食便當折價",
+      "contributor": "怡君",
+      "source_channel": "web",
+      "occasion_hint": "七月吉祥月",
+      "captured_at": "2026-12-11T10:20:00+08:00",
+      "status": "pending",
+      "linked_idea_id": "",
+      "triage_note": ""
+    },
+    {
+      "raw_id": "RAW-20261211-004",
+      "raw_text": "辦 PaGamO 環保防災競賽周邊攤位時，我們可以把防災題庫變成實體 30 秒快問快答大轉盤，讓等待比賽的家長跟弟妹也能一起組隊搶答拿小獎品，不會滑手機乾等",
+      "contributor": "志明師兄",
+      "source_channel": "meeting",
+      "occasion_hint": "Pogam環保防災競賽",
+      "captured_at": "2026-12-11T19:05:00+08:00",
+      "status": "pending",
+      "linked_idea_id": "",
+      "triage_note": ""
+    },
+    {
+      "raw_id": "RAW-20261212-005",
+      "raw_text": "新芽獎學金頒獎典禮可以做「給明年自己的一封未來明信片」，請得獎同學現場寫下今年最想感謝的人和明年小目標，投進時光郵筒，明年頒獎典禮再親手交還給他看成長軌跡",
+      "contributor": "雅婷",
+      "source_channel": "web",
+      "occasion_hint": "新芽獎學金",
+      "captured_at": "2026-12-12T11:30:00+08:00",
+      "status": "pending",
+      "linked_idea_id": "",
+      "triage_note": ""
+    },
+    {
+      "raw_id": "RAW-20261212-006",
+      "raw_text": "歲末祝福外場可以用環保站回收的紅包袋和乾淨咖啡濾紙教大家折祝福燈籠，大人小孩都能 10 分鐘完成，順便讓會眾認識環保分類",
+      "contributor": "淑芬師姊",
+      "source_channel": "web",
+      "occasion_hint": "歲末祝福",
+      "captured_at": "2026-12-12T16:10:00+08:00",
+      "status": "pending",
+      "linked_idea_id": "",
+      "triage_note": ""
+    },
+    {
+      "raw_id": "RAW-20261213-007",
+      "raw_text": "大家辦活動的時候感覺要有什麼比較酷的東西吸引年輕人，不然都只有長輩來",
+      "contributor": "匿名",
+      "source_channel": "web",
+      "occasion_hint": "",
+      "captured_at": "2026-12-13T08:50:00+08:00",
+      "status": "pending",
+      "linked_idea_id": "",
+      "triage_note": ""
+    },
+    {
+      "raw_id": "RAW-20261213-008",
+      "raw_text": "所有戶外園遊會跟蔬食市集都可以在報到處加設「循環餐具借還站」，押證件或投 20 元押金免費借不鏽鋼碗筷，還的時候退押金再加蓋一格闖關章，順便消除一次性餐具垃圾",
+      "contributor": "文傑",
+      "source_channel": "web",
+      "occasion_hint": "環保日／蔬食市集",
+      "captured_at": "2026-12-13T15:00:00+08:00",
+      "status": "pending",
+      "linked_idea_id": "",
+      "triage_note": ""
+    }
+  ],
+  "plan_requests": [
+    {
+      "request_id": "REQ-20261214-001",
+      "requester": "怡君",
+      "event_name": "116年社區七月吉祥月親子推素祈福嘉年華",
+      "occasion": "auspicious-month",
+      "target_date": "2027-08-15",
+      "audiences": ["families-kids", "general-public", "seniors"],
+      "venue": "outdoor-park",
+      "budget_tier": "medium",
+      "volunteer_scale": "medium",
+      "duration_hours": 3,
+      "must_include": "需要有親子可玩的闖關與推廣不燒金紙、茹素減碳，並照顧現場長輩不要站太久",
+      "constraints": "公園無廚房無法明火烹煮，需自備雨備方案與無手機長輩友善動線",
+      "status": "requested",
+      "output_plan_id": "",
+      "requested_at": "2026-12-14T10:00:00+08:00"
+    }
+  ]
+}
