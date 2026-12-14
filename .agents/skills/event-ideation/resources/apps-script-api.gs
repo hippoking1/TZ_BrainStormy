@@ -210,6 +210,9 @@ function doGet(e) {
     if (action === 'retros') {
       return jsonResponse_({ ok: true, items: readSheetObjects_('retro_inbox') });
     }
+    if (action === 'inbox') {
+      return jsonResponse_({ ok: true, items: readSheetObjects_('raw_inbox') });
+    }
     return jsonResponse_({ ok: false, error: 'Unknown action: ' + action });
   } catch (err) {
     return jsonResponse_({ ok: false, error: String(err) });

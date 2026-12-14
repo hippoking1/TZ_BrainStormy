@@ -12,6 +12,7 @@ export function mountCapturePanel(container, { api, onCaptured, showToast }) {
   let lastUploadedFileName = '';
   let recognition = null;
   let isListening = false;
+  let remoteInbox = null;
 
   const quickOccasions = TAXONOMY.facets.occasions.filter((o) => o.group === 'tzuchi' || o.slug === 'any-occasion');
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -119,11 +120,11 @@ export function mountCapturePanel(container, { api, onCaptured, showToast }) {
         </form>
       </div>
 
-      <aside class="panel-card" aria-label="本機近期投遞紀錄">
+      <aside class="panel-card" aria-label="近期投遞收件紀錄">
         <div class="panel-head" style="margin-bottom:16px;">
           <div>
             <h3 class="panel-title" style="font-size:18px;">剛投遞的靈感</h3>
-            <p class="panel-desc">僅顯示這台裝置最近送出的紀錄</p>
+            <p class="panel-desc" id="recent-capture-desc">顯示團隊最近送進收件箱的紀錄</p>
           </div>
         </div>
         <ul id="recent-capture-list" class="recent-list"></ul>
@@ -160,23 +161,29 @@ export function mountCapturePanel(container, { api, onCaptured, showToast }) {
   }
 
   function renderRecent() {
-    const items = api.getLocalRecentCaptures();
-    if (items.length === 0) {
+    const rawList = Array.isArray(remoteInbox) ? [...remoteInbox] : api.getLocalRecentCaptures();
+    const source = rawList.sort((a, b) => String(b.captured_at || '').localeCompare(String(a.captured_at || '')));
+    const descEl = container.querySelector('#recent-capture-desc');
+    if (descEl) {
+      descEl.textContent = api.isLive ? '顯示 Google Sheet raw_inbox 最新收件' : '目前顯示體驗模式本機暫存紀錄';
+    }
+    if (source.length === 0) {
       recentList.innerHTML = '<li class="empty-state" style="padding:24px 12px;">還沒有投遞紀錄，馬上寫下第一個靈感吧</li>';
       return;
     }
-    recentList.innerHTML = items
+    recentList.innerHTML = source
       .slice(0, 6)
-      .map(
-        (item) => `
+      .map((item) => {
+        const statusText = item.status === 'processed' ? '已整理' : item.status === 'needs_info' ? '待補充' : '待整理';
+        return `
         <li class="recent-item">
           <div class="recent-item-top">
-            <span class="mono-meta">${escapeHtml(item.raw_id)}</span>
+            <span class="mono-meta">${escapeHtml(item.raw_id)} · ${escapeHtml(statusText)}</span>
             <span>${escapeHtml(item.contributor || '匿名')}</span>
           </div>
           <p class="recent-item-text">${escapeHtml(item.raw_text)}</p>
-        </li>`
-      )
+        </li>`;
+      })
       .join('');
   }
 
@@ -431,5 +438,11 @@ export function mountCapturePanel(container, { api, onCaptured, showToast }) {
   });
 
   renderRecent();
-  return { refresh: renderRecent };
+  return {
+    refresh: renderRecent,
+    setInbox(items) {
+      remoteInbox = Array.isArray(items) ? items : null;
+      renderRecent();
+    },
+  };
 }

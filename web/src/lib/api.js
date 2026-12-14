@@ -94,6 +94,20 @@ export class BrainStormyApi {
     return Array.isArray(data.items) ? data.items : [];
   }
 
+  async fetchInbox() {
+    if (!this.isLive) return readDemoList(DEMO_INBOX_KEY);
+    try {
+      const data = await this.getJson('inbox');
+      return Array.isArray(data.items) ? data.items : [];
+    } catch (err) {
+      // 若 Apps Script 尚未部署含 action=inbox 的新版，降級回本機暫存避免整個同步中斷
+      if (String(err.message || '').includes('Unknown action')) {
+        return readDemoList(DEMO_INBOX_KEY);
+      }
+      throw err;
+    }
+  }
+
   getLocalRecentCaptures() {
     return readDemoList(DEMO_INBOX_KEY);
   }

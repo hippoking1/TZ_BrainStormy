@@ -156,9 +156,7 @@ document.querySelector('#footer-settings-btn').addEventListener('click', openSet
 const capturePanel = mountCapturePanel(tabPanels.capture, {
   api,
   showToast,
-  onCaptured: () => {
-    statPending.textContent = String(api.getLocalRecentCaptures().length);
-  },
+  onCaptured: () => syncAllData(),
 });
 
 const vaultPanel = mountIdeasVault(tabPanels.vault, {
@@ -186,22 +184,24 @@ const planPanel = mountPlanStudio(tabPanels.plans, {
 async function syncAllData() {
   updateConnectionIndicator();
   try {
-    const [ideas, plans, requests, retros] = await Promise.all([
+    const [ideas, plans, requests, retros, inbox] = await Promise.all([
       api.fetchIdeas(),
       api.fetchPlans(),
       api.fetchRequests(),
       api.fetchRetros(),
+      api.fetchInbox(),
     ]);
     vaultPanel.setIdeas(ideas);
     planPanel.setData({ plans, requests });
     retroPanel.setData({ plans, ideas, retros });
+    capturePanel.setInbox(inbox);
     statIdeas.textContent = String(ideas.length);
     statPlans.textContent = String(plans.length);
-    statPending.textContent = String(api.getLocalRecentCaptures().length);
+    const pendingCount = inbox.filter((item) => (item.status || 'pending') === 'pending').length;
+    statPending.textContent = String(pendingCount);
     heroSyncTime.textContent = api.isLive
       ? `已同步 ${new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' })}`
       : '離線體驗資料';
-    capturePanel.refresh();
   } catch (err) {
     showToast(`同步資料失敗：${err.message}`, true);
   }
